@@ -31,7 +31,16 @@ void CitySensor::updateValue(double val) {
  * @return true if between 0.0 and 100.0 (inclusive), false otherwise.
  */
 bool CitySensor::isSystemHealthy() const {
-    return (sensorValue_ >= 0.0 && sensorValue_ <= 100.0);
+    if (sensorValue_ >= 0.0 && sensorValue_ <= 100.0)
+    {
+        return true;
+    }
+    return false;
+}
+
+const std::string& CitySensor::getSensorName() const 
+{
+    return sensorName_;
 }
 
 /**

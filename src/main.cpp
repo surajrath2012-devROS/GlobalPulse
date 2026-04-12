@@ -1,31 +1,51 @@
 #include "Sensor.hpp"
-#include <memory>
 #include <iostream>
 #include <vector>
+#include <memory>
+#include <cmath>    // For sqrt and pow
+#include <numeric>  // For accumulate
 
-/**
- * Execution entry point.
- * Demonstrates basic Object-Oriented Programming (OOP) and 
- * C++ Smart Pointer memory management.
- */
 int main() {
+    std::vector<std::unique_ptr<CitySensor>> sensorFleet;
 
-    std::vector<std::unique_ptr<CitySensor>> fleet;
-    // Creating an object on the STACK (Automatic memory management)
-    CitySensor s1("LiDAR", 40.0);
+    // Deployment with varied data
+    sensorFleet.push_back(std::make_unique<CitySensor>("Zone_A_Temp", 25.0));
+    sensorFleet.push_back(std::make_unique<CitySensor>("Zone_B_Temp", 26.5));
+    sensorFleet.push_back(std::make_unique<CitySensor>("Zone_C_Temp", 24.8));
+    sensorFleet.push_back(std::make_unique<CitySensor>("Zone_D_Temp", 85.0)); // The Outlier!
+    sensorFleet.push_back(std::make_unique<CitySensor>("Zone_E_Temp", 25.5));
 
-    // Creating an object on the HEAP using a Smart Pointer (Managed memory)
-    // std::make_unique is the modern, safe way to allocate memory.
-    auto s2 = std::make_unique<CitySensor>("Temperature Sensor", 70.0);
+    // --- STEP 1: CALCULATE MEAN (Average) ---
+    double sum = 0;
+    for (const auto& s : sensorFleet) sum += s->getSensorReading();
+    double mean = sum / sensorFleet.size();
 
-    // Initial output of sensor states
-    std::cout << "Initial " << "s1: " << s1.getSensorReading() << std::endl;
-    std::cout << "Initial " << "s2: " << s2->getSensorReading() << std::endl;
+    // --- STEP 2: CALCULATE STANDARD DEVIATION ---
+    double varianceSum = 0;
+    for (const auto& s : sensorFleet) {
+        varianceSum += std::pow(s->getSensorReading() - mean, 2);
+    }
+    double stdDev = std::sqrt(varianceSum / sensorFleet.size());
 
-    // Simulate real-time data ingestion
-    s1.updateValue(60.0);
-    std::cout << "Post-Update " << "s1: " << s1.getSensorReading() << std::endl;
+    std::cout << "\n--- GLOBAL PULSE INTELLIGENCE REPORT ---" << std::endl;
+    std::cout << "City Average: " << mean << " | StdDev: " << stdDev << "\n" << std::endl;
+
+    // --- STEP 3: Z-SCORE MONITORING ---
+    for (const auto& sensor : sensorFleet) {
+        double val = sensor->getSensorReading();
+        double zScore = (val - mean) / stdDev;
+
+        std::cout << "Sensor: " << sensor->getSensorName() << " [Value: " << val << "]";
+        
+        // If Z-Score is > 1.5, it's statistically an anomaly
+        if (std::abs(zScore) < 1.5) {
+            std::cout << " -> Status: HEALTHY (Z: " << zScore << ")" << std::endl;
+        } else {
+            std::cout << " -> Status: !!! STATISTICAL ANOMALY !!! (Z: " << zScore << ")" << std::endl;
+        }
+    }
+
+    std::cout << "\n----------------------------------------\n" << std::endl;
 
     return 0;
-    // NOTE: s2 will be destroyed first (Heap manager), then s1 (Stack LIFO).
 }

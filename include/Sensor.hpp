@@ -20,6 +20,7 @@ public:
      */
     CitySensor(const std::string& name, double initialValue);
 
+    const std::string& getSensorName() const;
     bool isSystemHealthy() const;
 
     /**
